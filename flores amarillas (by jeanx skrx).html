@@ -1,0 +1,540 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Amarillas para Ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #fffde7, #fff9c4);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            color: #5d4037;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #f57f17;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .flower-garden {
+            position: relative;
+            min-height: 400px;
+            margin: 30px 0;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 2.5rem;
+            cursor: grab;
+            transition: transform 0.3s, font-size 0.3s;
+            z-index: 1;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+
+        .flower:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #ffeb3b, #fbc02d);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: #5d4037;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .letter-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .letter-container.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .letter {
+            background: linear-gradient(to bottom, #fff9c4, #fff59d);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.5s;
+            text-align: center;
+        }
+
+        .letter-container.open .letter {
+            transform: scale(1);
+        }
+
+        .letter h2 {
+            margin-bottom: 20px;
+            color: #e65100;
+        }
+
+        .letter p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .signature {
+            text-align: right;
+            font-style: italic;
+            margin-top: 30px;
+            color: #5d4037;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #5d4037;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .decoration {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ffeb3b;
+            transform: rotate(45deg);
+            opacity: 0.6;
+        }
+
+        .heart:before, .heart:after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart:before {
+            top: -10px;
+            left: 0;
+        }
+
+        .heart:after {
+            top: 0;
+            left: -10px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Efectos de partículas */
+        .particle {
+            position: absolute;
+            background: rgba(255, 235, 59, 0.7);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .flower {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>holaaa, ten, pa' ti 🌼🌻💛</h1>
+        </div>
+        
+        <div class="flower-garden" id="garden">
+            <!-- Las flores se generarán dinámicamente con JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button id="add-flower">Agregar 🌼</button>
+            <button id="shuffle">Desordenar 🔀</button>
+            <button id="open-letter">Abrir Carta 💌</button>
+        </div>
+        
+        <div class="footer">
+            <p>Nose... agrega, y juega con las flores ;)</p>
+        </div>
+    </div>
+    
+    <div class="letter-container" id="letter-container">
+        <div class="letter">
+            <button class="close-btn" id="close-letter">×</button>
+            <h2>Para ti 💛</h2>
+            <p>Wenasss, estas flores son pa' ti porque sos una re linda personita y te lo mereces &lt;3</p>
+            <p>Espero que te hayan gustado las florecitas amarillas (todas randoms pero weno jskdj) 🌼</p>
+            <div class="signature">
+                <p>-- Atte: Jeanx Skrx 🫶🏻</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const garden = document.getElementById('garden');
+            const addFlowerBtn = document.getElementById('add-flower');
+            const shuffleBtn = document.getElementById('shuffle');
+            const openLetterBtn = document.getElementById('open-letter');
+            const letterContainer = document.getElementById('letter-container');
+            const closeLetterBtn = document.getElementById('close-letter');
+            
+            // Array de emojis de flores
+            const flowerEmojis = ['🌼', '🌻', '💛'];
+            const flowers = [];
+            
+            // Crear flores iniciales
+            function createInitialFlowers() {
+                for (let i = 0; i < 8; i++) {
+                    addFlower(true);
+                }
+            }
+            
+            // Añadir una nueva flor
+            function addFlower(initial = false) {
+                const flower = document.createElement('div');
+                flower.className = 'flower';
+                
+                // Seleccionar un emoji aleatorio
+                const randomEmoji = flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)];
+                flower.innerHTML = randomEmoji;
+                
+                // Posición inicial aleatoria
+                const maxX = garden.clientWidth - 50;
+                const maxY = garden.clientHeight - 50;
+                
+                let posX, posY;
+                
+                if (initial) {
+                    // Para las flores iniciales, distribuir uniformemente
+                    const row = Math.floor(flowers.length / 4);
+                    const col = flowers.length % 4;
+                    posX = (col + 1) * (maxX / 5);
+                    posY = (row + 1) * (maxY / 3);
+                } else {
+                    // Para flores nuevas, posición aleatoria
+                    posX = Math.random() * maxX;
+                    posY = Math.random() * maxY;
+                }
+                
+                // Tamaño aleatorio entre 1.5rem y 3rem
+                const size = Math.random() * 1.5 + 1.5;
+                
+                flower.style.left = `${posX}px`;
+                flower.style.top = `${posY}px`;
+                flower.style.fontSize = `${size}rem`;
+                
+                // Hacer la flor arrastrable
+                makeDraggable(flower);
+                
+                // Añadir funcionalidad de agrandar al hacer doble clic
+                flower.addEventListener('dblclick', function() {
+                    const currentSize = parseFloat(this.style.fontSize || '2.5');
+                    this.style.fontSize = `${currentSize + 0.5}rem`;
+                });
+                
+                garden.appendChild(flower);
+                flowers.push(flower);
+                
+                // Añadir efecto de partículas
+                createParticles(posX + 25, posY + 25);
+            }
+            
+            // Hacer un elemento arrastrable
+            function makeDraggable(element) {
+                let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+                
+                element.onmousedown = dragMouseDown;
+                element.ontouchstart = dragTouchStart;
+                
+                function dragMouseDown(e) {
+                    e.preventDefault();
+                    pos3 = e.clientX;
+                    pos4 = e.clientY;
+                    document.onmouseup = closeDragElement;
+                    document.onmousemove = elementDrag;
+                    element.style.cursor = 'grabbing';
+                }
+                
+                function dragTouchStart(e) {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    pos3 = touch.clientX;
+                    pos4 = touch.clientY;
+                    document.ontouchend = closeDragElement;
+                    document.ontouchmove = elementTouchMove;
+                }
+                
+                function elementDrag(e) {
+                    e.preventDefault();
+                    pos1 = pos3 - e.clientX;
+                    pos2 = pos4 - e.clientY;
+                    pos3 = e.clientX;
+                    pos4 = e.clientY;
+                    
+                    const newTop = element.offsetTop - pos2;
+                    const newLeft = element.offsetLeft - pos1;
+                    
+                    // Limitar el movimiento al área del jardín
+                    const maxX = garden.clientWidth - element.offsetWidth;
+                    const maxY = garden.clientHeight - element.offsetHeight;
+                    
+                    element.style.top = `${Math.max(0, Math.min(newTop, maxY))}px`;
+                    element.style.left = `${Math.max(0, Math.min(newLeft, maxX))}px`;
+                }
+                
+                function elementTouchMove(e) {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    pos1 = pos3 - touch.clientX;
+                    pos2 = pos4 - touch.clientY;
+                    pos3 = touch.clientX;
+                    pos4 = touch.clientY;
+                    
+                    const newTop = element.offsetTop - pos2;
+                    const newLeft = element.offsetLeft - pos1;
+                    
+                    // Limitar el movimiento al área del jardín
+                    const maxX = garden.clientWidth - element.offsetWidth;
+                    const maxY = garden.clientHeight - element.offsetHeight;
+                    
+                    element.style.top = `${Math.max(0, Math.min(newTop, maxY))}px`;
+                    element.style.left = `${Math.max(0, Math.min(newLeft, maxX))}px`;
+                }
+                
+                function closeDragElement() {
+                    document.onmouseup = null;
+                    document.onmousemove = null;
+                    document.ontouchend = null;
+                    document.ontouchmove = null;
+                    element.style.cursor = 'grab';
+                    
+                    // Crear efecto de partículas al soltar
+                    const rect = element.getBoundingClientRect();
+                    const gardenRect = garden.getBoundingClientRect();
+                    createParticles(
+                        rect.left - gardenRect.left + rect.width/2,
+                        rect.top - gardenRect.top + rect.height/2
+                    );
+                }
+            }
+            
+            // Desordenar las flores
+            function shuffleFlowers() {
+                const maxX = garden.clientWidth - 50;
+                const maxY = garden.clientHeight - 50;
+                
+                flowers.forEach(flower => {
+                    const newX = Math.random() * maxX;
+                    const newY = Math.random() * maxY;
+                    
+                    flower.style.transition = 'all 0.7s ease-in-out';
+                    flower.style.left = `${newX}px`;
+                    flower.style.top = `${newY}px`;
+                    
+                    // Quitar la transición después de completar
+                    setTimeout(() => {
+                        flower.style.transition = '';
+                    }, 700);
+                    
+                    // Crear efecto de partículas
+                    createParticles(newX + 25, newY + 25);
+                });
+            }
+            
+            // Crear efecto de partículas
+            function createParticles(x, y) {
+                for (let i = 0; i < 5; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const size = Math.random() * 5 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    
+                    garden.appendChild(particle);
+                    
+                    // Animación de partícula
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 50 + 20;
+                    const duration = Math.random() * 1000 + 500;
+                    
+                    const targetX = x + Math.cos(angle) * distance;
+                    const targetY = y + Math.sin(angle) * distance;
+                    
+                    particle.animate([
+                        { 
+                            transform: 'translate(0, 0)',
+                            opacity: 1
+                        },
+                        { 
+                            transform: `translate(${targetX - x}px, ${targetY - y}px)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: duration,
+                        easing: 'ease-out'
+                    });
+                    
+                    // Eliminar partícula después de la animación
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, duration);
+                }
+            }
+            
+            // Abrir carta
+            openLetterBtn.addEventListener('click', function() {
+                letterContainer.classList.add('open');
+            });
+            
+            // Cerrar carta
+            closeLetterBtn.addEventListener('click', function() {
+                letterContainer.classList.remove('open');
+            });
+            
+            // Cerrar carta al hacer clic fuera
+            letterContainer.addEventListener('click', function(e) {
+                if (e.target === letterContainer) {
+                    letterContainer.classList.remove('open');
+                }
+            });
+            
+            // Event listeners para los botones
+            addFlowerBtn.addEventListener('click', function() {
+                addFlower();
+            });
+            
+            shuffleBtn.addEventListener('click', function() {
+                shuffleFlowers();
+            });
+            
+            // Inicializar
+            createInitialFlowers();
+            
+            // Añadir decoraciones de corazones
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart decoration';
+                
+                const maxX = garden.clientWidth - 20;
+                const maxY = garden.clientHeight - 20;
+                
+                heart.style.left = `${Math.random() * maxX}px`;
+                heart.style.top = `${Math.random() * maxY}px`;
+                heart.style.opacity = Math.random() * 0.3 + 0.1;
+                heart.style.transform = `rotate(${Math.random() * 360}deg) scale(${Math.random() * 0.5 + 0.5})`;
+                
+                garden.appendChild(heart);
+            }
+        });
+    </script>
+</body>
+</html>
